@@ -1,0 +1,2 @@
+@props(['supplier'])
+<section class="history-section" aria-labelledby="history-title"><h2 id="history-title">Activity history</h2><ol class="history-list">@forelse($supplier->history as $event)<li><strong>{{ ucfirst(str_replace(['supplier.','_'],['',' '],$event->action)) }}</strong><p>{{ $event->actor?->name ?? 'System' }} · <time datetime="{{ $event->created_at->toIso8601String() }}">{{ $event->created_at->format('d M Y, H:i') }} UTC</time></p>@if($event->reason)<p>{{ $event->reason }}</p>@endif</li>@empty<li>No activity recorded yet.</li>@endforelse</ol></section>

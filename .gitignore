@@ -1,0 +1,9 @@
+.DS_Store
+.tools/
+web/.env
+web/vendor/
+web/node_modules/
+web/public/build/
+web/public/hot
+web/database/*.sqlite*
+web/storage/*.key

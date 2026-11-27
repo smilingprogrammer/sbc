@@ -1,0 +1,13 @@
+<x-layout :title="ucfirst($workspace).' sign in'">
+<div class="page auth-layout">
+    <section class="auth-story"><p class="eyebrow">SBC · {{ ucfirst($workspace) }} access</p><h1>{{ match($workspace) { 'supplier' => 'Bring your materials to the right buyers.', 'admin' => 'Keep every decision accountable.', default => 'Your next build starts here.' } }}</h1><p>{{ match($workspace) { 'supplier' => 'Manage your business details, prepare your catalog and follow your orders from one place.', 'admin' => 'Review supplier applications and product listings within your assigned permissions.', default => 'Find materials, compare specifications and keep your purchasing in one place.' } }}</p><div class="auth-step"><span>01</span><div><strong>Your own workspace</strong><p>{{ $workspace === 'admin' ? 'Staff access is assigned by invitation.' : 'Sign in with the account registered for this workspace.' }}</p></div></div><div class="auth-step"><span>02</span><div><strong>{{ $workspace === 'supplier' ? 'Approval before selling' : 'Clear next steps' }}</strong><p>{{ $workspace === 'supplier' ? 'Registration and invitations both require SBC review before selling access.' : 'Follow the details that matter to your work.' }}</p></div></div></section>
+    <section class="auth-panel" aria-labelledby="sign-in-heading"><h2 id="sign-in-heading">{{ ucfirst($workspace) }} sign in</h2><p>Welcome back. Enter your account details.</p>@if(session('status'))<p class="form-status" role="status">{{ session('status') }}</p>@endif<form method="post" action="{{ route($workspace.'.login.store') }}">@csrf
+        <x-validation-summary />
+        <x-form-field name="email" label="Email address" type="email" required maxlength="254" autocomplete="username" />
+        <x-form-field name="password" label="Password" type="password" required autocomplete="current-password" />
+        <button class="button button-primary sign-in-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+    </form><p class="recovery-link"><a class="inline-link" href="{{ route($workspace.'.password.request') }}">Forgot password?</a></p>
+    @if($workspace !== 'admin')<p class="auth-footnote">{{ $workspace === 'supplier' ? 'New supplier?' : 'New here?' }} <a class="inline-link" href="{{ route($workspace.'.register') }}">{{ $workspace === 'supplier' ? 'Create supplier account' : 'Create buyer account' }}</a></p>@endif
+    <div class="auth-footnote">{{ $workspace === 'admin' ? 'Staff accounts are invitation-only. Contact your administrator for access.' : 'Your account access stays within this portal.' }}</div>@if($workspace === 'buyer')<a class="back-link" href="{{ route('catalog') }}">← Browse materials</a>@endif</section>
+</div>
+</x-layout>

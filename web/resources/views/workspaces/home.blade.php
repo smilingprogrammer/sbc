@@ -1,0 +1,8 @@
+<x-layout :title="$workspace === 'buyer' ? 'My account' : 'Staff workspace'">
+<div class="page workspace-page"><p class="eyebrow">{{ ucfirst($workspace) }} workspace</p><h1>{{ $workspace === 'buyer' ? 'My account' : 'Staff workspace' }}</h1><p>Welcome, {{ auth()->user()->name }}.</p>
+@if($workspace === 'buyer')
+@php($profile = auth()->user()->buyerProfile)
+<div class="case-grid"><section class="workflow-panel"><h2>Buying profile</h2><dl class="spec-list"><div><dt>Buying as</dt><dd>{{ ucfirst($profile?->type ?? 'Individual') }}</dd></div>@if($profile?->business_name)<div><dt>Business</dt><dd>{{ $profile->business_name }}</dd></div>@endif<div><dt>Email</dt><dd>{{ auth()->user()->email }}</dd></div></dl><a class="inline-link" href="{{ route('buyer.onboarding.profile') }}">Edit buying profile</a><h3>Delivery location</h3><p>{{ $profile?->city ?: 'No delivery location saved yet.' }}@if($profile?->address_line)<br>{{ $profile->address_line }}@endif</p><p><a class="inline-link" href="{{ route('buyer.onboarding.location') }}">Edit delivery location</a></p></section>
+<section class="workflow-panel"><h2>Your materials desk</h2><p>Browse approved materials and review specifications for your next project.</p><p><a class="inline-link" href="{{ route('buyer.orders.index') }}">View your order requests</a></p><a class="button button-primary" href="{{ route('catalog') }}">Browse materials →</a></section></div>
+@else<div class="workspace-notice"><h2>Your assigned access</h2><p>Open the operations inbox to see the queues available to your assigned role.</p><a href="{{ route('admin.operations') }}">Open operations inbox</a></div>@endif
+</div></x-layout>

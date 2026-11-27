@@ -1,0 +1,1 @@
+<x-layout title="Not found"><div class="page workspace-page"><p class="eyebrow">Not found</p><h1>We couldn’t find that page.</h1><p>The material may no longer be available. Browse the catalog for current listings.</p><a class="button button-primary" href="{{ \App\Support\Portal::home(\App\Support\Portal::current(request())) }}">Return to portal</a></div></x-layout>

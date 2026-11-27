@@ -1,0 +1,10 @@
+/* SBC approved web design tokens — Lato, paper, charcoal, amber. */
+:root {
+ --color-paper: #f4f2ec; --color-card: #ffffff; --color-ink: #1a1d20; --color-muted: #5d615f;
+ --color-accent: #763300; --color-accent-hover: #592700; --color-tint: #eee6db;
+ --color-line: #d7d2c8; --color-control-outline: #897267; --color-status: #006d30; --color-error: #a02721; --color-focus: #006d30;
+ --font-body: 'Lato', Arial, sans-serif; --font-display: var(--font-body);
+ --space-xs: 4px; --space-sm: 8px; --space-md: 16px; --space-lg: 24px; --space-xl: 32px; --space-2xl: 48px; --space-3xl: 64px;
+ --text-sm: .875rem; --text-base: 1rem; --text-lg: 1.125rem; --radius-sm: 4px; --rule-thin: 1px;
+ --ease-out: cubic-bezier(.2,.8,.2,1); --dur-fast: 150ms;
+}
