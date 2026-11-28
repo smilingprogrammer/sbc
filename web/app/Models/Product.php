@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\SimulatedCommerce;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -31,7 +32,7 @@ class Product extends Model
 
     public function scopeVisibleToBuyers(Builder $query): void
     {
-        if (! app()->environment('local', 'testing')) {
+        if (! SimulatedCommerce::enabled()) {
             $query->where('products.is_demo', false)->whereHas('supplier', fn (Builder $supplier) => $supplier->where('is_demo', false));
         }
 

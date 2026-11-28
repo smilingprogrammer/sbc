@@ -6,6 +6,7 @@ use App\Enums\Role;
 use App\Models\Product;
 use App\Models\Supplier;
 use App\Models\User;
+use App\Support\SimulatedCommerce;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -14,8 +15,13 @@ class TesterCatalogSeeder extends Seeder
 {
     public function run(): void
     {
-        if (! app()->environment(['local', 'testing'])) {
-            throw new RuntimeException('Tester catalog is restricted to local and testing.');
+        if (! SimulatedCommerce::enabled()) {
+            throw new RuntimeException('Tester catalog requires local testing or staging simulation.');
+        }
+
+        $password = app()->environment('staging') ? getenv('SBC_TEST_PASSWORD') : 'Local-review-2026!';
+        if (! is_string($password) || strlen($password) < 16) {
+            throw new RuntimeException('Supply SBC_TEST_PASSWORD with at least 16 characters.');
         }
 
         $groups = [
@@ -24,10 +30,19 @@ class TesterCatalogSeeder extends Seeder
             ['aggregates', 'Aggregates', 'tonne', 'aggregate.png', 1800000, 10, ['Granite 10mm', 'Granite 20mm', 'Granite 25mm', 'Granite 40mm', 'Stone dust', 'Crusher run', 'Sharp sand', 'Plaster sand', 'Laterite fill', 'Washed gravel']],
         ];
 
-        DB::transaction(function () use ($groups): void {
+        DB::transaction(function () use ($groups, $password): void {
+            foreach (['buyer' => Role::Buyer, 'admin' => Role::AccessAdministrator, 'reviewer' => Role::SupplierReviewer, 'approver' => Role::FinanceApprover] as $name => $role) {
+                $user = User::firstOrCreate(['email' => $name.'@catalog.example.test'], ['name' => 'Demo '.ucfirst($name), 'password' => $password]);
+                $user->forceFill(['email_verified_at' => now()])->save();
+                $user->roleAssignments()->firstOrCreate(['role' => $role]);
+                if ($role === Role::Buyer) {
+                    $user->forceFill(['buyer_onboarded_at' => now()])->save();
+                    $user->buyerProfile()->firstOrCreate([], ['type' => 'individual', 'city' => 'Lagos', 'location_step_completed_at' => now()]);
+                }
+            }
             foreach ($groups as [$category, $label, $unit, $image, $basePrice, $minimum, $names]) {
                 $owner = User::firstOrCreate(['email' => $category.'@catalog.example.test'], [
-                    'name' => 'Demo '.$label.' Supplier', 'password' => 'Local-review-2026!',
+                    'name' => 'Demo '.$label.' Supplier', 'password' => $password,
                 ]);
                 $owner->forceFill(['email_verified_at' => now()])->save();
                 $owner->roleAssignments()->firstOrCreate(['role' => Role::Supplier]);
