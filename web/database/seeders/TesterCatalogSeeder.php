@@ -20,8 +20,8 @@ class TesterCatalogSeeder extends Seeder
         }
 
         $password = app()->environment('staging') ? getenv('SBC_TEST_PASSWORD') : 'Local-review-2026!';
-        if (! is_string($password) || strlen($password) < 16) {
-            throw new RuntimeException('Supply SBC_TEST_PASSWORD with at least 16 characters.');
+        if (! is_string($password) || strlen($password) < 12) {
+            throw new RuntimeException('Supply SBC_TEST_PASSWORD with at least 12 characters.');
         }
 
         $groups = [
