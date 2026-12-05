@@ -48,6 +48,12 @@ class RegistrationController extends Controller
         });
         Auth::login($user);
         $request->session()->regenerate();
+        if (app()->environment('staging') && config('auth.skip_signup_verification')) {
+            $user->forceFill(['email_verified_at' => now()])->save();
+            AuditEvent::create(['actor_id' => $user->id, 'action' => 'account.verification_skipped_for_staging', 'subject_type' => 'user', 'subject_id' => $user->id]);
+
+            return redirect(AccountDestination::for($user, $workspace));
+        }
         $sent = $verification->send($user, $workspace);
 
         return redirect()->route($workspace.'.verification.notice')->with('status', $sent ? 'Your verification code has been sent.' : 'We could not send your code. Please try resending it in a minute.');

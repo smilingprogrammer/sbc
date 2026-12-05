@@ -33,6 +33,27 @@ class AccountOnboardingTest extends TestCase
         return array_merge(['name' => 'Review Buyer', 'email' => 'newbuyer@example.test', 'password' => 'account-password-123', 'password_confirmation' => 'account-password-123'], $overrides);
     }
 
+    public function test_staging_signup_can_skip_verification_without_skipping_buyer_onboarding(): void
+    {
+        Notification::fake();
+        $this->app->instance('env', 'staging');
+        config(['auth.skip_signup_verification' => true]);
+        $this->post('/buyer/register', $this->signupData())->assertRedirect('/buyer/onboarding/profile');
+        $user = User::where('email', 'newbuyer@example.test')->firstOrFail();
+        $this->assertTrue($user->hasVerifiedEmail());
+        $this->assertNull($user->buyer_onboarded_at);
+        Notification::assertNothingSent();
+    }
+
+    public function test_production_signup_still_requires_verification_when_skip_flag_is_set(): void
+    {
+        Notification::fake();
+        $this->app->instance('env', 'production');
+        config(['auth.skip_signup_verification' => true]);
+        $this->post('/buyer/register', $this->signupData())->assertRedirect('/buyer/verify-email');
+        $this->assertFalse(User::where('email', 'newbuyer@example.test')->firstOrFail()->hasVerifiedEmail());
+    }
+
     private function latestCode(User $user): string
     {
         return Notification::sent($user, VerifyEmailCode::class)->last()->code;

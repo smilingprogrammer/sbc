@@ -117,4 +117,6 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    'skip_signup_verification' => env('SBC_SKIP_EMAIL_VERIFICATION', env('APP_ENV') === 'staging'),
+
 ];
