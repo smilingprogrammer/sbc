@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Notifications\PortalResetPassword;
 use App\Notifications\VerifyEmailCode;
 use App\Services\EmailVerification;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -36,6 +37,7 @@ class AccountOnboardingTest extends TestCase
     public function test_staging_signup_can_skip_verification_without_skipping_buyer_onboarding(): void
     {
         Notification::fake();
+        $this->withoutMiddleware(PreventRequestForgery::class);
         $this->app->instance('env', 'staging');
         config(['auth.skip_signup_verification' => true]);
         $this->post('/buyer/register', $this->signupData())->assertRedirect('/buyer/onboarding/profile');
@@ -48,6 +50,7 @@ class AccountOnboardingTest extends TestCase
     public function test_production_signup_still_requires_verification_when_skip_flag_is_set(): void
     {
         Notification::fake();
+        $this->withoutMiddleware(PreventRequestForgery::class);
         $this->app->instance('env', 'production');
         config(['auth.skip_signup_verification' => true]);
         $this->post('/buyer/register', $this->signupData())->assertRedirect('/buyer/verify-email');
